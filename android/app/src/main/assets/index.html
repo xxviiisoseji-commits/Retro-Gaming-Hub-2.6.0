@@ -2708,3 +2708,40 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
 
 </body>
 </html>
+
+
+/* 2.6.5: unified shoulder + Start/Select appearance and orientation-independent sizing. */
+@media (max-width: 900px) {
+  .player-overlay.open .touch-shoulders .touch-key,
+  .player-overlay.open .touch-start-select .small-key {
+    border: 1px solid #ffffff30;
+    border-radius: 9px;
+    background: linear-gradient(145deg,#30394f,#171d2d);
+    color: #f3f5ff;
+    box-shadow: 0 5px 0 #080b13, 0 8px 18px #0008, inset 0 1px #ffffff20;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    letter-spacing: .06em;
+  }
+
+  /* L/R are slightly wider; identical dimensions in portrait and landscape. */
+  .player-overlay.open .touch-shoulders .touch-key {
+    width: 60px;
+    min-width: 60px;
+    height: 28px;
+    min-height: 28px;
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+
+  /* Start/Select retain their own compact dimensions, but share L/R styling. */
+  .player-overlay.open .touch-start-select .small-key {
+    width: 50px;
+    min-width: 50px;
+    height: 25px;
+    min-height: 25px;
+    padding: 2px 4px;
+    font-size: 7px;
+  }
+}
