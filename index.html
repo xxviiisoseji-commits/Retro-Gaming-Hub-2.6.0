@@ -1698,6 +1698,28 @@ button, button *, [role="button"], .touch-key {
 .player-overlay.layout-editing .player-stage{user-select:none}
 @media(max-width:760px){.control-size-row{grid-template-columns:64px 44px minmax(90px,1fr)}}
 
+
+/* 2.6.6.1 FIX: keep the player quick controls above the touch-control stage.
+   The stage is a full-screen layer on mobile; without an explicit stacking
+   order it can intercept taps intended for Mute and Settings. */
+.player-overlay.open .player-quick-controls,
+.player-overlay.open .player-bottom-right-controls {
+  position: absolute !important;
+  z-index: 10030 !important;
+  pointer-events: auto !important;
+  isolation: isolate;
+}
+.player-overlay.open .player-quick-controls > button,
+.player-overlay.open .player-bottom-right-controls > button {
+  position: relative;
+  z-index: 10031;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+.player-overlay.open .player-stage {
+  z-index: 0;
+}
+
 </style>
 </head>
 <body>
@@ -2797,7 +2819,7 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
 
 
 <script>
-// Retro Gaming Hub 2.6.6 touch-control customization.
+// Retro Gaming Hub 2.6.6.1 touch-control customization and tap-layer fix.
 (() => {
   const overlay = document.getElementById('playerOverlay');
   const stage = overlay?.querySelector('.player-stage');
