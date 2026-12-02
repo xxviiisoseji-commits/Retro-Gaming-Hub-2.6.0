@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <meta name="theme-color" content="#090b12">
   <meta name="description" content="A personal browser-based retro game library. Import games you are authorized to use and play locally.">
-  <title>Retro Gaming Hub 2.5.3</title>
+  <title>Retro Gaming Hub 2.6.6</title>
   <style>
 /* Library text is non-selectable; form controls remain editable. */
 body, body *:not(input):not(textarea):not(select):not(option):not([contenteditable="true"]) {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -1679,6 +1679,25 @@ button, button *, [role="button"], .touch-key {
   }
 }
 
+
+
+/* 2.6.6: persistent touch-control sizing and free group positioning. */
+.settings-dialog{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+.control-size-settings{display:grid;gap:9px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.control-size-row{display:grid;grid-template-columns:70px 48px minmax(100px,1fr);align-items:center;gap:10px;color:#dce1ef;font-size:11px}
+.control-size-row output{text-align:right;color:var(--cyan);font:10px 'DM Mono',monospace}
+.control-size-row input{width:100%;accent-color:var(--violet);min-width:0}
+.finish-layout-edit{display:none;position:fixed;z-index:10020;left:50%;bottom:calc(16px + var(--safe-bottom));transform:translateX(-50%);padding:11px 18px;border:1px solid #c4b5fd;background:#a78bfa;color:#160f27;border-radius:10px;font-weight:800;font-size:12px;box-shadow:0 8px 28px #0009}
+.player-overlay.layout-editing .finish-layout-edit{display:block}
+.player-overlay.layout-editing [data-layout-group]{outline:2px dashed #5eead4;outline-offset:5px;filter:drop-shadow(0 0 8px #5eead477);cursor:grab;touch-action:none;pointer-events:auto!important}
+.player-overlay.layout-editing [data-layout-group]:active{cursor:grabbing}
+.player-overlay.layout-editing .touch-shoulders{pointer-events:auto}
+.player-overlay.layout-editing .touch-key{pointer-events:none}
+.player-overlay.layout-editing .touch-shoulders .touch-key{pointer-events:none}
+.player-overlay.layout-editing .mobile-touch-controls{touch-action:none}
+.player-overlay.layout-editing .player-stage{user-select:none}
+@media(max-width:760px){.control-size-row{grid-template-columns:64px 44px minmax(90px,1fr)}}
+
 </style>
 </head>
 <body>
@@ -1787,30 +1806,31 @@ button, button *, [role="button"], .touch-key {
 
       </div>
         <div class="mobile-touch-controls" id="mobileTouchControls" aria-label="Touch game controls">
-          <div class="touch-dpad" id="touchDpad" aria-label="Directional pad">
+          <div class="touch-dpad" id="touchDpad" data-layout-group="dpad" aria-label="Directional pad">
             <button class="touch-key up" data-key="ArrowUp" aria-label="Up">▲</button>
             <button class="touch-key left" data-key="ArrowLeft" aria-label="Left">◀</button>
             <button class="touch-key down" data-key="ArrowDown" aria-label="Down">▼</button>
             <button class="touch-key right" data-key="ArrowRight" aria-label="Right">▶</button>
           </div>
-          <div class="touch-cluster touch-shoulders">
+          <div class="touch-cluster touch-shoulders" data-layout-group="shoulders">
             <button class="touch-key shoulder" data-key="KeyA">L</button>
             <button class="touch-key shoulder" data-key="KeyS">R</button>
           </div>
           <div class="touch-cluster touch-actions" aria-label="A, B, Start and Select buttons">
-            <div class="touch-action-pair">
+            <div class="touch-action-pair" data-layout-group="actions">
               <button class="touch-key b-key" data-key="KeyZ">B</button>
               <button class="touch-key a-key" data-key="KeyX">A</button>
             </div>
             <div class="touch-cluster touch-start-select">
-              <button class="touch-key small-key" data-key="ShiftRight">SELECT</button>
-              <button class="touch-key small-key" data-key="Enter">START</button>
+              <button class="touch-key small-key" data-key="ShiftRight" data-layout-group="select">SELECT</button>
+              <button class="touch-key small-key" data-key="Enter" data-layout-group="start">START</button>
             </div>
           </div>
         </div>
       <div class="player-hint">Keyboard: Arrows · X / Z (A / B) · A / S (L / R) · Enter (Start) · Right Shift (Select) · Standard gamepads supported.</div>
       <div class="player-error" id="playerError" role="status"></div>
     </div>
+    <button type="button" id="finishLayoutEdit" class="finish-layout-edit">Done editing layout</button>
   </section>
 
   <dialog id="saveQuitDialog" class="save-quit-dialog app-dialog" aria-labelledby="saveQuitTitle" aria-describedby="saveQuitCopy">
@@ -1828,7 +1848,16 @@ button, button *, [role="button"], .touch-key {
     <div class="setting-row"><div><strong>Import save (.sav)</strong><p>Load battery save data into the running game.</p></div><button class="player-action" id="importBatterySave">Import</button></div>
     <div class="setting-row"><div><strong>Export save (.sav)</strong><p>Download the current battery save.</p></div><button class="player-action" id="exportBatterySave">Export</button></div>
     <div class="setting-row"><div><strong>Save state</strong><p>Save the current game state.</p></div><button class="player-action" id="exportStateButton">Save</button></div>
-    <div class="setting-row"><div><strong>Load state</strong><p>Import and load a compatible state file.</p></div><button class="player-action" id="importStateButton">Load</button></div>
+    <div class="setting-row"><div><strong>Button sizes</strong><p>Adjust each control group from 50% to 150%.</p></div><span class="setting-status">100% default</span></div>
+    <div class="control-size-settings">
+      <label class="control-size-row" for="sizeDpad"><span>D-Pad</span><output id="sizeDpadValue">100%</output><input id="sizeDpad" type="range" min="50" max="150" step="5" value="100"></label>
+      <label class="control-size-row" for="sizeShoulders"><span>L / R</span><output id="sizeShouldersValue">100%</output><input id="sizeShoulders" type="range" min="50" max="150" step="5" value="100"></label>
+      <label class="control-size-row" for="sizeActions"><span>A / B</span><output id="sizeActionsValue">100%</output><input id="sizeActions" type="range" min="50" max="150" step="5" value="100"></label>
+      <label class="control-size-row" for="sizeStart"><span>Start</span><output id="sizeStartValue">100%</output><input id="sizeStart" type="range" min="50" max="150" step="5" value="100"></label>
+      <label class="control-size-row" for="sizeSelect"><span>Select</span><output id="sizeSelectValue">100%</output><input id="sizeSelect" type="range" min="50" max="150" step="5" value="100"></label>
+    </div>
+    <div class="setting-row"><div><strong>Custom button layout</strong><p>Drag D-Pad, A/B, L/R, Start and Select independently. Portrait and landscape positions are saved separately.</p></div><button class="player-action" id="editButtonLayout">Edit layout</button></div>
+    <div class="setting-row"><div><strong>Reset button layout</strong><p>Restore default positions and 100% sizes.</p></div><button class="danger-button" id="resetButtonLayout">Reset</button></div>
     <p class="dialog-footnote">ROMs and the library index stay in this app profile. Save-state copies are written to the folder you choose, inside a separate folder for each game.</p><div class="engine-credit" id="engineVersion">mGBA WebAssembly engine</div><p class="dialog-footnote">Embedded mGBA-wasm 0.3.1 · MPL-2.0. No external scripts or CDNs are used at runtime.</p>
   </dialog>
 
@@ -2763,6 +2792,133 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
     button.addEventListener('pointerdown',down); button.addEventListener('pointerup',up); button.addEventListener('pointercancel',up); button.addEventListener('lostpointercapture',up); button.addEventListener('contextmenu',e=>e.preventDefault());
   });
   window.addEventListener('blur',()=>{for(const state of held.values())send(state.code,'keyup');held.clear();document.querySelectorAll('.touch-key.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
+})();
+</script>
+
+
+<script>
+// Retro Gaming Hub 2.6.6 touch-control customization.
+(() => {
+  const overlay = document.getElementById('playerOverlay');
+  const stage = overlay?.querySelector('.player-stage');
+  const settings = document.getElementById('settingsDialog');
+  if (!overlay || !stage || !settings) return;
+
+  const STORAGE_KEY = 'rgh-control-customization-v1';
+  const groups = {
+    dpad: document.getElementById('touchDpad'),
+    shoulders: overlay.querySelector('.touch-shoulders'),
+    actions: overlay.querySelector('.touch-action-pair'),
+    start: overlay.querySelector('[data-layout-group="start"]'),
+    select: overlay.querySelector('[data-layout-group="select"]')
+  };
+  const sliders = {
+    dpad: ['sizeDpad','sizeDpadValue'],
+    shoulders: ['sizeShoulders','sizeShouldersValue'],
+    actions: ['sizeActions','sizeActionsValue'],
+    start: ['sizeStart','sizeStartValue'],
+    select: ['sizeSelect','sizeSelectValue']
+  };
+  const defaults = () => ({sizes:{dpad:100,shoulders:100,actions:100,start:100,select:100},layouts:{portrait:{},landscape:{}}});
+  let data = defaults();
+  let drag = null;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      data.sizes = {...data.sizes,...(saved.sizes || {})};
+      data.layouts = {...data.layouts,...(saved.layouts || {})};
+    }
+  } catch (_) {}
+
+  const isLandscape = () => overlay.classList.contains('manual-landscape') || window.matchMedia('(orientation: landscape)').matches;
+  const orientationKey = () => isLandscape() ? 'landscape' : 'portrait';
+  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
+  const layoutFor = () => data.layouts[orientationKey()] || (data.layouts[orientationKey()] = {});
+
+  function applyGroup(group) {
+    const el = groups[group];
+    if (!el) return;
+    const percent = Math.max(50, Math.min(150, Number(data.sizes[group]) || 100));
+    el.style.scale = String(percent / 100);
+    const pos = layoutFor()[group];
+    if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.y)) {
+      el.style.translate = `${pos.x * stage.clientWidth}px ${pos.y * stage.clientHeight}px`;
+    } else {
+      el.style.translate = '0px 0px';
+    }
+  }
+  function applyAll() {
+    Object.keys(groups).forEach(applyGroup);
+    Object.entries(sliders).forEach(([group,[id,out]]) => {
+      const input = document.getElementById(id), output = document.getElementById(out);
+      if (input) input.value = String(data.sizes[group] || 100);
+      if (output) output.value = `${data.sizes[group] || 100}%`;
+    });
+  }
+  Object.entries(sliders).forEach(([group,[id,out]]) => {
+    const input = document.getElementById(id), output = document.getElementById(out);
+    input?.addEventListener('input', () => {
+      data.sizes[group] = Math.max(50,Math.min(150,Number(input.value)||100));
+      if (output) output.value = `${data.sizes[group]}%`;
+      applyGroup(group); save();
+    });
+  });
+
+  document.getElementById('editButtonLayout')?.addEventListener('click', () => {
+    settings.close();
+    overlay.classList.add('layout-editing');
+  });
+  document.getElementById('finishLayoutEdit')?.addEventListener('click', () => {
+    overlay.classList.remove('layout-editing');
+    save();
+  });
+  document.getElementById('resetButtonLayout')?.addEventListener('click', () => {
+    data = defaults();
+    Object.values(groups).forEach(el => { if (el) { el.style.translate = '0px 0px'; el.style.scale = '1'; } });
+    applyAll(); save();
+  });
+
+  // Capture before the normal virtual-gamepad handlers so dragging never presses a game button.
+  stage.addEventListener('pointerdown', event => {
+    if (!overlay.classList.contains('layout-editing')) return;
+    const groupEl = event.target.closest('[data-layout-group]');
+    if (!groupEl || !stage.contains(groupEl)) return;
+    const group = groupEl.dataset.layoutGroup;
+    if (!groups[group]) return;
+    event.preventDefault(); event.stopPropagation();
+    const pos = layoutFor()[group] || {x:0,y:0};
+    drag = {pointerId:event.pointerId,group,element:groupEl,startX:event.clientX,startY:event.clientY,baseX:pos.x||0,baseY:pos.y||0};
+    try { stage.setPointerCapture(event.pointerId); } catch (_) {}
+  }, true);
+
+  stage.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    event.preventDefault();
+    let screenDX = event.clientX - drag.startX;
+    let screenDY = event.clientY - drag.startY;
+    // The manual landscape player rotates the stage by 90 degrees while the phone remains portrait.
+    const rotated = overlay.classList.contains('manual-landscape') && window.matchMedia('(orientation: portrait)').matches;
+    const localDX = rotated ? screenDY : screenDX;
+    const localDY = rotated ? -screenDX : screenDY;
+    const width = Math.max(1,stage.clientWidth), height = Math.max(1,stage.clientHeight);
+    const x = drag.baseX + localDX / width;
+    const y = drag.baseY + localDY / height;
+    layoutFor()[drag.group] = {x,y};
+    drag.element.style.translate = `${x*width}px ${y*height}px`;
+  }, true);
+
+  const endDrag = event => {
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.pointerId)) return;
+    drag = null; save();
+  };
+  stage.addEventListener('pointerup',endDrag,true);
+  stage.addEventListener('pointercancel',endDrag,true);
+  window.addEventListener('resize',() => requestAnimationFrame(applyAll));
+  window.addEventListener('orientationchange',() => setTimeout(applyAll,120));
+  const observer = new MutationObserver(() => requestAnimationFrame(applyAll));
+  observer.observe(overlay,{attributes:true,attributeFilter:['class']});
+  applyAll();
 })();
 </script>
 
