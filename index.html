@@ -2745,3 +2745,26 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline worker registration failed:', err)));
   }
+  const keyInfo = {
+    ArrowUp:['ArrowUp','ArrowUp'], ArrowDown:['ArrowDown','ArrowDown'],
+    ArrowLeft:['ArrowLeft','ArrowLeft'], ArrowRight:['ArrowRight','ArrowRight'],
+    KeyX:['x','KeyX'], KeyZ:['z','KeyZ'], KeyA:['a','KeyA'], KeyS:['s','KeyS'],
+    Enter:['Enter','Enter'], ShiftRight:['Shift','ShiftRight']
+  };
+  const held = new Map();
+  function send(code, type) {
+    const pair = keyInfo[code]; if (!pair) return;
+    window.dispatchEvent(new KeyboardEvent(type, {key:pair[0], code:pair[1], bubbles:true, cancelable:true, repeat:false}));
+  }
+  document.querySelectorAll('.touch-key[data-key]').forEach(button => {
+    const code = button.dataset.key;
+    const down = event => { event.preventDefault(); if (held.has(event.pointerId)) return; held.set(event.pointerId,{code,button}); try{button.setPointerCapture(event.pointerId)}catch(_){} button.classList.add('is-pressed'); send(code,'keydown'); };
+    const up = event => { const state=held.get(event.pointerId); if(!state)return; held.delete(event.pointerId); if(![...held.values()].some(v=>v.button===button))button.classList.remove('is-pressed'); send(state.code,'keyup'); };
+    button.addEventListener('pointerdown',down); button.addEventListener('pointerup',up); button.addEventListener('pointercancel',up); button.addEventListener('lostpointercapture',up); button.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  window.addEventListener('blur',()=>{for(const state of held.values())send(state.code,'keyup');held.clear();document.querySelectorAll('.touch-key.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
+})();
+</script>
+
+</body>
+</html>
