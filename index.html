@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Retro Gaming Hub 2.5.3. Original 2.4 player GUI restored; 2.5.1 save-state functionality retained. -->
+<!-- Retro Gaming Hub 2.6.1. Touch-control layout refinements; routine notice popups suppressed. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -1019,6 +1019,245 @@ button, button *, [role="button"], .touch-key {
   }
 }
 
+
+/* 2.6.1: consistent touch-control spacing for portrait and landscape phones. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .player-overlay.open:not(.manual-landscape) {
+    overflow: hidden;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-stage {
+    box-sizing: border-box;
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 43dvh) minmax(0, 1fr);
+    justify-items: stretch;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 12px max(10px, var(--safe-bottom));
+    overflow: hidden;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-frame-wrap {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    width: min(96%, calc(43dvh * 1.5));
+    height: auto;
+    max-height: 43dvh;
+    aspect-ratio: 3 / 2;
+    min-width: 0;
+  }
+  .player-overlay.open:not(.manual-landscape) .mobile-touch-controls {
+    box-sizing: border-box;
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-width: 620px;
+    justify-self: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: center;
+    gap: 4px 8px;
+    padding: 30px 2px 8px;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-dpad {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    grid-template-columns: repeat(3, clamp(38px, 10.5vw, 58px));
+    grid-template-rows: repeat(3, clamp(38px, 10.5vw, 58px));
+    gap: 3px;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-dpad .touch-key {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    font-size: clamp(17px, 4.8vw, 22px);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    align-self: center;
+    gap: clamp(7px, 2vw, 13px);
+    transform: rotate(-10deg);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .touch-key {
+    width: clamp(54px, 15vw, 72px);
+    height: clamp(54px, 15vw, 72px);
+    min-width: 0;
+    min-height: 0;
+    font-size: clamp(19px, 5vw, 23px);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .b-key { transform: translateY(10px); }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .a-key { transform: translateY(-8px); }
+  .player-overlay.open:not(.manual-landscape) .touch-shoulders {
+    position: absolute;
+    z-index: 3;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-shoulders .touch-key {
+    width: clamp(46px, 13vw, 54px);
+    height: 28px;
+    min-height: 28px;
+    pointer-events: auto;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-start-select {
+    position: static;
+    grid-column: 1 / 3;
+    grid-row: 2;
+    display: flex;
+    justify-self: center;
+    align-self: end;
+    transform: none;
+    gap: 12px;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-start-select .small-key {
+    min-width: 68px;
+    min-height: 30px;
+    padding: 6px 12px;
+    font-size: 9px;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-hint { display: none; }
+  .player-overlay.open:not(.manual-landscape) .player-quick-controls {
+    top: max(8px, var(--safe-top));
+    bottom: auto;
+    left: max(8px, var(--safe-left));
+    gap: 5px;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-bottom-right-controls {
+    top: max(8px, var(--safe-top));
+    bottom: auto;
+    right: max(8px, var(--safe-right));
+    gap: 5px;
+  }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  .player-overlay.open:not(.manual-landscape) {
+    overflow: hidden;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-stage {
+    box-sizing: border-box;
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: minmax(88px, .85fr) minmax(0, 3fr) minmax(88px, .85fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    column-gap: clamp(4px, 1vw, 10px);
+    row-gap: 0;
+    padding: max(34px, var(--safe-top)) max(8px, var(--safe-right)) max(8px, var(--safe-bottom)) max(8px, var(--safe-left));
+    overflow: hidden;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-frame-wrap {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    width: min(100%, calc((100dvh - 52px) * 1.5));
+    height: auto;
+    max-height: calc(100dvh - 60px);
+    aspect-ratio: 3 / 2;
+    min-width: 0;
+  }
+  .player-overlay.open:not(.manual-landscape) .mobile-touch-controls,
+  .player-overlay.open:not(.manual-landscape) .touch-actions {
+    display: contents;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-dpad {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    grid-template-columns: repeat(3, clamp(38px, 10vh, 58px));
+    grid-template-rows: repeat(3, clamp(38px, 10vh, 58px));
+    gap: 3px;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-dpad .touch-key {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    font-size: clamp(18px, 4.5vh, 23px);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-action-pair {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(6px, 1.5vh, 12px);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .touch-key {
+    width: clamp(44px, 10vh, 62px);
+    height: clamp(44px, 10vh, 62px);
+    min-width: 0;
+    min-height: 0;
+    font-size: clamp(18px, 4.5vh, 23px);
+    transform: none;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .b-key { transform: translateY(9px); }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .a-key { transform: translateY(-7px); }
+  .player-overlay.open:not(.manual-landscape) .touch-shoulders {
+    position: absolute;
+    z-index: 3;
+    top: max(2px, var(--safe-top));
+    left: max(4px, var(--safe-left));
+    right: max(4px, var(--safe-right));
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-shoulders .touch-key {
+    width: 52px;
+    height: 28px;
+    min-height: 28px;
+    pointer-events: auto;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-start-select {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: max(8px, var(--safe-bottom));
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    transform: translateX(-50%);
+    gap: 8px;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-start-select .small-key {
+    min-width: 60px;
+    min-height: 28px;
+    padding: 5px 9px;
+    font-size: 8px;
+  }
+  .player-overlay.open:not(.manual-landscape) .player-hint { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1258,18 +1497,9 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
   let speedMultiplier = 1;
   let libraryView = "tiles";
 
+  // 2.6.1: suppress routine notice popups; important errors remain in the console.
   function notify(message) {
-    const dialog = $("messageDialog");
-    if (!dialog) return;
-    clearTimeout(messageTimer);
-    if (dialog.open) dialog.close();
-    $("messageTitle").textContent = "Notice";
-    $("messageText").textContent = String(message ?? "");
-    $("messageCancel").hidden = true;
-    $("messageConfirm").textContent = "OK";
-    dialog.classList.add("is-compact");
-    dialog.showModal();
-    messageTimer = setTimeout(() => { if (dialog.open) dialog.close(); }, 2600);
+    if (message) console.info("[Retro Gaming Hub]", String(message));
   }
 
   function askConfirm(message, title = "Please confirm", confirmLabel = "Continue") {
