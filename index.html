@@ -1578,6 +1578,47 @@ button, button *, [role="button"], .touch-key {
   .player-overlay.open.manual-landscape .touch-start-select { grid-column: 1 / 4; grid-row: 2; }
 }
 
+
+
+/* 2.6.4: refine touch-button appearance and sizing without changing layout positions. */
+@media (max-width: 900px) {
+  /* Start / Select use the same raised key treatment as L / R, at a slightly smaller size. */
+  .player-overlay.open .touch-start-select .small-key {
+    width: 50px;
+    min-width: 50px;
+    height: 25px;
+    min-height: 25px;
+    padding: 2px 4px;
+    border: 1px solid #ffffff30;
+    border-radius: 9px;
+    background: linear-gradient(145deg,#30394f,#171d2d);
+    color: #f3f5ff;
+    box-shadow: 0 5px 0 #080b13,0 8px 18px #0008,inset 0 1px #ffffff20;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .06em;
+  }
+
+  /* Enlarge the D-pad keys while preserving the pad's existing center point. */
+  .player-overlay.open .touch-dpad {
+    grid-template-columns: repeat(3,clamp(42px,11vh,64px));
+    grid-template-rows: repeat(3,clamp(42px,11vh,64px));
+  }
+
+  /* Enlarge A / B while retaining their existing stagger and rotation. */
+  .player-overlay.open .touch-actions .touch-key {
+    width: clamp(48px,11vh,68px);
+    height: clamp(48px,11vh,68px);
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .player-overlay.open:not(.manual-landscape) .touch-actions .touch-key {
+    width: clamp(58px,16vw,78px);
+    height: clamp(58px,16vw,78px);
+  }
+}
+
 </style>
 </head>
 <body>
