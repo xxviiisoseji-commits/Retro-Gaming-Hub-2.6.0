@@ -1258,6 +1258,103 @@ button, button *, [role="button"], .touch-key {
   }
   .player-overlay.open:not(.manual-landscape) .player-hint { display: none; }
 }
+
+
+/* 2.6.2 control layout refinement */
+@media (max-width: 900px) and (orientation: landscape) {
+  .player-overlay.open .player-quick-controls,
+  .player-overlay.open .player-bottom-right-controls {
+    bottom: max(7px, var(--safe-bottom, 0px));
+    gap: 5px;
+  }
+  .player-overlay.open .player-quick-controls .player-action,
+  .player-overlay.open .player-bottom-right-controls .player-settings-fab {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .player-overlay.open .player-bottom-right-controls .close-game-fab {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .player-overlay.open .close-game-fab svg {
+    width: 15px;
+    height: 15px;
+  }
+  .player-overlay.open .player-quick-controls #pauseButton {
+    width: 32px;
+    min-width: 32px;
+    font-size: 14px;
+  }
+  .player-overlay.open .touch-start-select {
+    position: absolute;
+    z-index: 13;
+    right: max(7px, var(--safe-right, 0px));
+    bottom: calc(max(7px, var(--safe-bottom, 0px)) + 39px);
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 0;
+    transform: none;
+  }
+  .player-overlay.open .touch-start-select .small-key {
+    min-width: 45px;
+    width: auto;
+    min-height: 22px;
+    height: 22px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    font-size: 7px;
+    letter-spacing: .04em;
+  }
+  .player-overlay.open .touch-actions .touch-key {
+    width: clamp(40px, 8vh, 52px);
+    height: clamp(40px, 8vh, 52px);
+    min-width: 0;
+    min-height: 0;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .player-overlay.open:not(.manual-landscape) .touch-start-select {
+    position: absolute;
+    z-index: 13;
+    left: 50%;
+    right: auto;
+    bottom: max(8px, var(--safe-bottom, 0px));
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-start-select .small-key {
+    min-width: 48px;
+    width: auto;
+    min-height: 22px;
+    height: 22px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    font-size: 7px;
+    letter-spacing: .04em;
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .b-key {
+    transform: translateY(8px);
+  }
+  .player-overlay.open:not(.manual-landscape) .touch-actions .a-key {
+    transform: translateY(-8px);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1309,7 +1406,7 @@ button, button *, [role="button"], .touch-key {
       </div>
 
       <div class="filter-row">
-        <button class="library-load-button" id="loadGameLibrary" type="button">＋ Load Game</button>
+        <button class="library-load-button" id="openSaveStatesButton" type="button">Save States</button>
         <button class="filter-chip active" data-filter="gba">Game Boy Advance</button>
         <span class="library-note" id="storageNote">Stored on this device</span>
       </div>
@@ -2138,7 +2235,7 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
 
   function setup() {
     $("addGameButton").addEventListener("click", () => $("fileInput").click());
-    $("loadGameLibrary").addEventListener("click", () => $("fileInput").click());
+    $("openSaveStatesButton").addEventListener("click", () => $("stateLibraryList").closest(".state-library").scrollIntoView({ behavior: "smooth", block: "start" }));
     $("chooseStateFolder").addEventListener("click", () => chooseStateFolder().catch(error => notify(error.message)));
     $("refreshStates").addEventListener("click", () => syncStateFolderIntoLibrary().then(renderStateLibrary).catch(error => notify(error.message)));
     $("stateLibraryList").addEventListener("click", async event => {
