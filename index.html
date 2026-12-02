@@ -1619,6 +1619,66 @@ button, button *, [role="button"], .touch-key {
   }
 }
 
+
+
+/* 2.6.5 FIX: keep the control styling inside the stylesheet so it is applied, not printed. */
+@media (max-width: 900px) {
+  .player-overlay.open .touch-shoulders .touch-key,
+  .player-overlay.open .touch-start-select .small-key {
+    box-sizing: border-box;
+    border: 1px solid #ffffff30;
+    border-radius: 9px;
+    background: linear-gradient(145deg,#30394f,#171d2d);
+    color: #f3f5ff;
+    box-shadow: 0 5px 0 #080b13, 0 8px 18px #0008, inset 0 1px #ffffff20;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    letter-spacing: .06em;
+  }
+
+  /* L/R: fixed dimensions shared by portrait and landscape. */
+  .player-overlay.open .touch-shoulders .touch-key {
+    width: 60px !important;
+    min-width: 60px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 2px 5px !important;
+    font-size: 11px !important;
+  }
+
+  /* Start/Select share the same treatment, at a smaller size. */
+  .player-overlay.open .touch-start-select .small-key {
+    width: 50px !important;
+    min-width: 50px !important;
+    height: 25px !important;
+    min-height: 25px !important;
+    padding: 2px 4px !important;
+    font-size: 7px !important;
+  }
+}
+
+/* Landscape: center each control group within its own side column, around the game screen. */
+@media (max-width: 900px) and (orientation: landscape) {
+  .player-overlay.open:not(.manual-landscape) .touch-dpad,
+  .player-overlay.open.manual-landscape .touch-dpad {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    margin-inline: auto !important;
+  }
+
+  .player-overlay.open:not(.manual-landscape) .touch-action-pair,
+  .player-overlay.open.manual-landscape .touch-action-pair {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    margin-inline: auto !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2685,63 +2745,3 @@ window.__MGBA_WASM__ = "AGFzbQEAAAAB8AEjYAJ/fwBgAX8AYAN/f38Bf2ADf39/AGAEf39/fwBg
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline worker registration failed:', err)));
   }
-  const keyInfo = {
-    ArrowUp:['ArrowUp','ArrowUp'], ArrowDown:['ArrowDown','ArrowDown'],
-    ArrowLeft:['ArrowLeft','ArrowLeft'], ArrowRight:['ArrowRight','ArrowRight'],
-    KeyX:['x','KeyX'], KeyZ:['z','KeyZ'], KeyA:['a','KeyA'], KeyS:['s','KeyS'],
-    Enter:['Enter','Enter'], ShiftRight:['Shift','ShiftRight']
-  };
-  const held = new Map();
-  function send(code, type) {
-    const pair = keyInfo[code]; if (!pair) return;
-    window.dispatchEvent(new KeyboardEvent(type, {key:pair[0], code:pair[1], bubbles:true, cancelable:true, repeat:false}));
-  }
-  document.querySelectorAll('.touch-key[data-key]').forEach(button => {
-    const code = button.dataset.key;
-    const down = event => { event.preventDefault(); if (held.has(event.pointerId)) return; held.set(event.pointerId,{code,button}); try{button.setPointerCapture(event.pointerId)}catch(_){} button.classList.add('is-pressed'); send(code,'keydown'); };
-    const up = event => { const state=held.get(event.pointerId); if(!state)return; held.delete(event.pointerId); if(![...held.values()].some(v=>v.button===button))button.classList.remove('is-pressed'); send(state.code,'keyup'); };
-    button.addEventListener('pointerdown',down); button.addEventListener('pointerup',up); button.addEventListener('pointercancel',up); button.addEventListener('lostpointercapture',up); button.addEventListener('contextmenu',e=>e.preventDefault());
-  });
-  window.addEventListener('blur',()=>{for(const state of held.values())send(state.code,'keyup');held.clear();document.querySelectorAll('.touch-key.is-pressed').forEach(b=>b.classList.remove('is-pressed'));});
-})();
-</script>
-
-</body>
-</html>
-
-
-/* 2.6.5: unified shoulder + Start/Select appearance and orientation-independent sizing. */
-@media (max-width: 900px) {
-  .player-overlay.open .touch-shoulders .touch-key,
-  .player-overlay.open .touch-start-select .small-key {
-    border: 1px solid #ffffff30;
-    border-radius: 9px;
-    background: linear-gradient(145deg,#30394f,#171d2d);
-    color: #f3f5ff;
-    box-shadow: 0 5px 0 #080b13, 0 8px 18px #0008, inset 0 1px #ffffff20;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-    letter-spacing: .06em;
-  }
-
-  /* L/R are slightly wider; identical dimensions in portrait and landscape. */
-  .player-overlay.open .touch-shoulders .touch-key {
-    width: 60px;
-    min-width: 60px;
-    height: 28px;
-    min-height: 28px;
-    padding: 2px 5px;
-    font-size: 11px;
-  }
-
-  /* Start/Select retain their own compact dimensions, but share L/R styling. */
-  .player-overlay.open .touch-start-select .small-key {
-    width: 50px;
-    min-width: 50px;
-    height: 25px;
-    min-height: 25px;
-    padding: 2px 4px;
-    font-size: 7px;
-  }
-}
