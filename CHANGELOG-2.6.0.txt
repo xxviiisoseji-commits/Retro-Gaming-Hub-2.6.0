@@ -1,0 +1,31 @@
+Retro Gaming Hub 2.6.0 — implementation notes
+
+Interface and controls
+- Restored the 2.4 player control layout reference and 2.4 button sizing/spacing.
+- Close Game is now beside Settings and uses a log-out icon.
+- Pause/Resume moved beside Speed; Mute remains available.
+- Portrait and landscape layouts follow device orientation automatically.
+- D-pad is the only touch movement controller; joystick markup, styling, and behavior were removed.
+- Removed Screen orientation, Quick movement control, Touch movement control, Local-only library, Close game, and Clear local game library from Settings.
+- Individual game removal in the Library remains available.
+
+Dialogs and touch behavior
+- Standardized Settings, Save & Quit, and application messages on the 2.4 dialog visual style.
+- Short notifications use compact dialogs; confirmations use the same dialog system.
+- Disabled text selection and long-press context menus across the app, with editable fields exempted.
+- Added Android WebView long-press handling and updated Android Back handling for the new Close Game control.
+
+Preserved Version 2.5 behavior
+- Emulator engine and launch/shutdown flow.
+- ROM import and library storage.
+- Battery save import/export and persistence.
+- Save-state creation, loading, deletion, and folder synchronization.
+- Android persistent save-state folder permissions and file bridge.
+
+Validation
+- JavaScript syntax checks passed for all inline scripts.
+- CSS parsing passed with no syntax errors.
+- No duplicate HTML IDs detected.
+- Critical save-state, battery-save, and emulator lifecycle functions were checked unchanged against the supplied 2.5 source.
+- Root PWA and Android WebView HTML/manifest/service-worker assets are synchronized.
+- An APK was not compiled in this environment because Gradle and the Android SDK are not installed and the supplied project has no Gradle wrapper.
