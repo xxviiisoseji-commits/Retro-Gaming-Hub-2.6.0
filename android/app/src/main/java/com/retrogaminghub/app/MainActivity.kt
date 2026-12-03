@@ -32,13 +32,15 @@ class MainActivity : Activity() {
     private var pendingMime: String = "application/octet-stream"
     private var pendingName: String = "game-save.sav"
     private var pendingFolderCallback: String? = null
-    private var pendingFolderRequestId: String? = null
+    private var pendingGbaFolderCallback: String? = null
     private val statePrefs by lazy { getSharedPreferences("rgh_state_storage", MODE_PRIVATE) }
+    private val gbaPrefs by lazy { getSharedPreferences("rgh_gba_storage", MODE_PRIVATE) }
 
     companion object {
         private const val PICK_FILE = 4101
         private const val SAVE_FILE = 4102
         private const val PICK_STATE_FOLDER = 4103
+        private const val PICK_GBA_FOLDER = 4104
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,8 +48,6 @@ class MainActivity : Activity() {
         window.setFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON, WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = Color.rgb(9, 11, 18)
         window.navigationBarColor = Color.rgb(9, 11, 18)
-        // Explicitly fit the home WebView inside system bars, including Android 15
-        // edge-to-edge enforcement, so camera cutouts never cover page controls.
         WindowCompat.setDecorFitsSystemWindows(window, true)
         window.decorView.systemUiVisibility = 0
 
@@ -69,8 +69,6 @@ class MainActivity : Activity() {
         webView.settings.allowContentAccess = true
         webView.settings.mediaPlaybackRequiresUserGesture = false
         webView.settings.javaScriptCanOpenWindowsAutomatically = false
-        // Consume WebView long-presses across the app surface to prevent native text selection.
-        // Keep Android's normal long-press editing behavior inside text-entry fields.
         webView.setOnLongClickListener {
             webView.hitTestResult?.type != WebView.HitTestResult.EDIT_TEXT_TYPE
         }
@@ -111,8 +109,6 @@ class MainActivity : Activity() {
             }
         }
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
-
-
     }
 
     @Deprecated("Use system back dispatcher")
@@ -146,6 +142,52 @@ class MainActivity : Activity() {
                 }
                 startActivityForResult(intent, PICK_STATE_FOLDER)
             }
+        }
+
+        // The GBA ROM folder is intentionally stored separately from the save-state folder.
+        @JavascriptInterface
+        fun chooseGbaFolder(callbackId: String) {
+            pendingGbaFolderCallback = callbackId
+            runOnUiThread {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                }
+                startActivityForResult(intent, PICK_GBA_FOLDER)
+            }
+        }
+
+        @JavascriptInterface
+        fun getGbaFolder(callbackId: String) {
+            val uriText = gbaPrefs.getString("tree_uri", null)
+            val name = uriText?.let { DocumentFile.fromTreeUri(this@MainActivity, Uri.parse(it))?.name }
+            respond(callbackId, true, JSONObject().put("selected", !uriText.isNullOrBlank()).put("name", name ?: "").toString())
+        }
+
+        // Only direct children are returned; subfolders are deliberately not traversed.
+        @JavascriptInterface
+        fun listGbaFiles(callbackId: String) {
+            try {
+                val folder = gbaRoot() ?: throw IllegalStateException("Choose a GBA folder first.")
+                val files = org.json.JSONArray()
+                for (file in folder.listFiles().filter { it.isFile && (it.name?.endsWith(".gba", true) == true || it.name?.endsWith(".zip", true) == true) }) {
+                    files.put(JSONObject().put("name", file.name ?: "").put("size", file.length()).put("modified", file.lastModified()))
+                }
+                respond(callbackId, true, files.toString())
+            } catch (error: Exception) { respond(callbackId, false, null, error.message ?: "Could not scan GBA folder.") }
+        }
+
+        @JavascriptInterface
+        fun readGbaFile(filename: String, callbackId: String) {
+            try {
+                val folder = gbaRoot() ?: throw IllegalStateException("GBA folder is unavailable.")
+                if (filename.contains("/") || filename.contains("\\")) throw IllegalArgumentException("Invalid GBA filename.")
+                val requestedName = filename.take(255)
+                val file = folder.listFiles().firstOrNull { it.isFile && it.name == requestedName }
+                    ?: throw IllegalStateException("GBA file was not found.")
+                val bytes = contentResolver.openInputStream(file.uri)?.use { it.readBytes() }
+                    ?: throw IllegalStateException("Could not read GBA file.")
+                respond(callbackId, true, Base64.encodeToString(bytes, Base64.NO_WRAP))
+            } catch (error: Exception) { respond(callbackId, false, null, error.message ?: "Could not read GBA file.") }
         }
 
         @JavascriptInterface
@@ -182,10 +224,7 @@ class MainActivity : Activity() {
                 val files = org.json.JSONArray()
                 for (folder in rootFolder.listFiles().filter { it.isDirectory }) {
                     for (file in folder.listFiles().filter { it.isFile && it.name?.endsWith(".state", ignoreCase = true) == true }) {
-                        files.put(JSONObject().put("folder", folder.name ?: "")
-                            .put("filename", file.name ?: "")
-                            .put("modified", file.lastModified())
-                            .put("size", file.length()))
+                        files.put(JSONObject().put("folder", folder.name ?: "").put("filename", file.name ?: "").put("modified", file.lastModified()).put("size", file.length()))
                     }
                 }
                 respond(callbackId, true, files.toString())
@@ -216,10 +255,15 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun safeDocumentName(value: String): String = value.replace(Regex("[/\\:*?\"<>|]"), "_").take(120).ifBlank { "SaveState" }
+    private fun safeDocumentName(value: String): String = value.replace(Regex("""[/\\:*?"<>|]"""), "_").take(120).ifBlank { "SaveState" }
 
     private fun stateRoot(): DocumentFile? {
         val uriText = statePrefs.getString("tree_uri", null) ?: return null
+        return DocumentFile.fromTreeUri(this, Uri.parse(uriText))
+    }
+
+    private fun gbaRoot(): DocumentFile? {
+        val uriText = gbaPrefs.getString("tree_uri", null) ?: return null
         return DocumentFile.fromTreeUri(this, Uri.parse(uriText))
     }
 
@@ -241,9 +285,17 @@ class MainActivity : Activity() {
                 try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: SecurityException) {}
                 statePrefs.edit().putString("tree_uri", uri.toString()).apply()
                 if (callbackId != null) respond(callbackId, true, "selected")
-            } else if (callbackId != null) {
-                respond(callbackId, false, null, "Folder selection was cancelled.")
-            }
+            } else if (callbackId != null) respond(callbackId, false, null, "Folder selection was cancelled.")
+        } else if (requestCode == PICK_GBA_FOLDER) {
+            val callbackId = pendingGbaFolderCallback
+            pendingGbaFolderCallback = null
+            if (resultCode == RESULT_OK && data?.data != null) {
+                val uri = data.data!!
+                val flags = data.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: SecurityException) {}
+                gbaPrefs.edit().putString("tree_uri", uri.toString()).apply()
+                if (callbackId != null) respond(callbackId, true, "selected")
+            } else if (callbackId != null) respond(callbackId, false, null, "GBA folder selection was cancelled.")
         } else if (requestCode == PICK_FILE) {
             val result = if (resultCode == RESULT_OK && data?.data != null) arrayOf(data.data!!) else null
             fileChooserCallback?.onReceiveValue(result)
